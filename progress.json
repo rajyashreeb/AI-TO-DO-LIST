@@ -1,0 +1,13 @@
+{
+  "nirav": {
+    "2026-01-16": {
+      "completed_tasks": 1,
+      "total_tasks": 5,
+      "badges_earned": [
+        "first_task",
+        "night_owl"
+      ],
+      "completion_rate": 20.0
+    }
+  }
+}

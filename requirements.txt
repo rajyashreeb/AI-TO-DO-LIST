@@ -1,0 +1,2 @@
+# No external dependencies required for the basic functionality
+# The application uses only built-in Python libraries

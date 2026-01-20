@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Todo List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0e0e0 0%, #bdbdbd 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-right: 1px solid #e9ecef;
+        }
+        
+        .content {
+            flex: 1;
+            padding: 25px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #4facfe;
+            padding-bottom: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ffd93d 0%, #ff6b6b 100%);
+        }
+        
+        .task-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .task-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid #ddd;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .task-high {
+            border-left-color: #ff6b6b;
+        }
+        
+        .task-medium {
+            border-left-color: #ffd93d;
+        }
+        
+        .task-low {
+            border-left-color: #6bcf7f;
+        }
+        
+        .task-completed {
+            opacity: 0.7;
+            text-decoration: line-through;
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .task-description {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #666;
+            flex-wrap: wrap;
+        }
+        
+        .priority-badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .priority-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .priority-medium {
+            background: #fff8e1;
+            color: #ef6c00;
+        }
+        
+        .priority-low {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        
+        .date-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .reminder-badge {
+            background: #fff3e0;
+            color: #f57c00;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4facfe;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .ai-insight {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 4px solid #2196f3;
+        }
+        
+        .calendar-view {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            border-left: 4px solid #9c27b0;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);
+        }
+        
+        .notification.error {
+            background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);
+        }
+        
+        .notification.warning {
+            background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+        }
+        
+        .calendar-section {
+            margin-top: 20px;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .calendar-day {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .day-header {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h1>🧠 AI Todo List</h1>
+                        <p class="subtitle">Smart task management with calendar & reminders</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p style="margin-bottom: 5px; font-size: 1.1rem;">Welcome, {{ username }}!</p>
+                        <a href="{{ url_for('logout') }}" class="logout-btn">🚪 Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="card">
+                    <h3 class="card-title">➕ Add New Task</h3>
+                    <form id="taskForm">
+                        <div class="form-group">
+                            <label for="taskDescription">Task Description</label>
+                            <input type="text" id="taskDescription" name="description" placeholder="What needs to be done?" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskPriority">Priority</label>
+                            <select id="taskPriority" name="priority">
+                                <option value="">Auto-detect with AI</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dueDate">Due Date (Optional)</label>
+                            <input type="date" id="dueDate" name="due_date">
+                        </div>
+                        <div class="form-group">
+                            <label for="reminderTime">Reminder Time (Optional)</label>
+                            <input type="datetime-local" id="reminderTime" name="reminder_time">
+                        </div>
+                        <button type="submit">Add Task</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">📊 Quick Stats</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number">{{ stats.total_tasks }}</div>
+                            <div class="stat-label">Total Tasks</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">{{ stats.completed_tasks }}</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">{{ stats.pending_tasks }}</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">{{ stats.high_priority_tasks }}</div>
+                            <div class="stat-label">High Priority</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card ai-insight">
+                    <h3 class="card-title">💡 AI Insight</h3>
+                    <p>{{ insights.suggestion }}</p>
+                </div>
+
+                <div class="card" id="quoteCard">
+                    <h3 class="card-title">🌟 Daily Inspiration</h3>
+                    <div id="dailyQuote" style="font-style: italic; margin-bottom: 15px; color: #555;">
+                        Loading inspiration...
+                    </div>
+                    <div id="dailyTip" style="background: #e3f2fd; padding: 12px; border-radius: 8px; border-left: 4px solid #2196f3;">
+                        Loading tip...
+                    </div>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <button class="btn-secondary" onclick="refreshQuote()" style="font-size: 0.9rem; padding: 8px 15px;">
+                            🔄 New Quote
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card" id="progressCard">
+                    <h3 class="card-title">📈 Daily Progress</h3>
+                    <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px;">
+                        <div class="stat-item">
+                            <div class="stat-number" id="completedCount">0</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="completionRate">0%</div>
+                            <div class="stat-label">Success Rate</div>
+                        </div>
+                    </div>
+                    <div class="progress-bar" style="background: #e0e0e0; border-radius: 10px; height: 20px; margin-bottom: 15px;">
+                        <div id="progressFill" style="background: linear-gradient(90deg, #4CAF50, #8BC34A); height: 100%; border-radius: 10px; width: 0%; transition: width 0.5s;"></div>
+                    </div>
+                    <div id="streakInfo" style="text-align: center; margin-bottom: 15px; font-weight: 500; color: #ff5722;">
+                        🔥 Current streak: 0 days
+                    </div>
+                    <div id="newBadges" style="display: none;">
+                        <div style="font-weight: 600; margin-bottom: 10px; color: #4CAF50;">🎉 New Achievements!</div>
+                        <div id="badgeContainer"></div>
+                    </div>
+                </div>
+
+                <div class="card" id="badgesCard">
+                    <h3 class="card-title">🏅 Your Badges</h3>
+                    <div id="badgesContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px;">
+                        <div style="text-align: center; color: #999;">Loading badges...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="card">
+                    <h3 class="card-title">📋 Your Tasks</h3>
+                    <div class="task-list" id="taskList">
+                        {% if tasks %} {% for task in tasks %}
+                        <div class="task-item task-{{ task.priority.lower() }} {% if task.completed %}task-completed{% endif %}" data-task-id="{{ task.id }}">
+                            <div class="task-header">
+                                <div class="task-description">{{ task.description }}</div>
+                                <div>
+                                    {% if not task.completed %}
+                                    <button class="btn-secondary" onclick="completeTask({{ task.id }})">✓ Complete</button> {% else %}
+                                    <button class="btn-secondary" onclick="uncompleteTask({{ task.id }})">↺ Reopen</button> {% endif %}
+                                    <button class="btn-danger" onclick="deleteTask({{ task.id }})">🗑️ Delete</button>
+                                </div>
+                            </div>
+                            <div class="task-meta">
+                                <span class="priority-badge priority-{{ task.priority.lower() }}">{{ task.priority }} Priority</span> {% if task.due_date %}
+                                <span class="date-badge">Due: {{ task.due_date[:10] }}</span> {% endif %} {% if task.reminder_time %}
+                                <span class="reminder-badge">Reminder: {{ task.reminder_time[:16].replace('T', ' ') }}</span> {% endif %}
+                                <span>Created: {{ task.created_at[:10] }}</span> {% if task.completed %}
+                                <span>Completed ✓</span> {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %} {% else %}
+                        <div class="loading">No tasks yet. Add your first task!</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card calendar-view">
+                    <div class="calendar-header">
+                        <h3 class="card-title">📅 Upcoming Tasks & Reminders</h3>
+                        <button class="btn-warning" onclick="refreshCalendar()">🔄 Refresh</button>
+                    </div>
+                    <div class="calendar-section" id="calendarSection">
+                        <div class="loading">Loading calendar...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Set min date for due date picker to today
+        document.getElementById('dueDate').min = new Date().toISOString().split('T')[0];
+
+        // Set min datetime for reminder to current time
+        const now = new Date();
+        now.setMinutes(now.getMinutes() + 5); // Minimum 5 minutes from now
+        document.getElementById('reminderTime').min = now.toISOString().slice(0, 16);
+
+        // Handle form submission
+        document.getElementById('taskForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch('/add_task', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Task added successfully!', 'success');
+                    this.reset();
+                    // Reset min values
+                    document.getElementById('dueDate').min = new Date().toISOString().split('T')[0];
+                    const nowReset = new Date();
+                    nowReset.setMinutes(nowReset.getMinutes() + 5);
+                    document.getElementById('reminderTime').min = nowReset.toISOString().slice(0, 16);
+                    location.reload();
+                } else {
+                    showNotification(result.error || 'Failed to add task', 'error');
+                }
+            } catch (error) {
+                showNotification('Network error occurred', 'error');
+            }
+        });
+
+        // Complete task
+        async function completeTask(taskId) {
+            try {
+                const response = await fetch(`/complete_task/${taskId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Task marked as complete!', 'success');
+                    location.reload();
+                }
+            } catch (error) {
+                showNotification('Error completing task', 'error');
+            }
+        }
+
+        // Uncomplete task
+        async function uncompleteTask(taskId) {
+            try {
+                const response = await fetch(`/uncomplete_task/${taskId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Task reopened!', 'success');
+                    location.reload();
+                }
+            } catch (error) {
+                showNotification('Error reopening task', 'error');
+            }
+        }
+
+        // Delete task
+        async function deleteTask(taskId) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+
+            try {
+                const response = await fetch(`/delete_task/${taskId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Task deleted!', 'success');
+                    location.reload();
+                }
+            } catch (error) {
+                showNotification('Error deleting task', 'error');
+            }
+        }
+
+        // Refresh calendar
+        async function refreshCalendar() {
+            try {
+                const response = await fetch('/upcoming_tasks');
+                const result = await response.json();
+
+                if (result.success) {
+                    displayCalendar(result);
+                }
+            } catch (error) {
+                showNotification('Error loading calendar', 'error');
+            }
+        }
+
+        // Display calendar section
+        function displayCalendar(data) {
+            const calendarSection = document.getElementById('calendarSection');
+            let html = '';
+
+            // Due today
+            if (data.due_today && data.due_today.length > 0) {
+                html += '<div class="calendar-day">';
+                html += '<div class="day-header" style="color: #f44336;">🔴 Due Today</div>';
+                data.due_today.forEach(task => {
+                    html += `<div style="padding: 5px 0; border-left: 3px solid #f44336; padding-left: 10px;">
+                                <strong>${task.description}</strong> - ${task.priority} priority
+                             </div>`;
+                });
+                html += '</div>';
+            }
+
+            // Upcoming
+            if (data.upcoming && data.upcoming.length > 0) {
+                html += '<div class="calendar-day">';
+                html += '<div class="day-header" style="color: #ff9800;">🟠 Upcoming</div>';
+                data.upcoming.forEach(task => {
+                    const timeLabel = task.is_reminder ? 'Reminder' : 'Due';
+                    const timeValue = task.is_reminder ?
+                        task.reminder_time.slice(0, 16).replace('T', ' ') :
+                        task.due_date.slice(0, 10);
+                    html += `<div style="padding: 5px 0; border-left: 3px solid #ff9800; padding-left: 10px;">
+                                <strong>${task.description}</strong> - ${timeLabel}: ${timeValue}
+                                ${task.reminder_due_soon ? '<span style="color: #f44336; font-weight: bold;"> ⏰ Due Soon!</span>' : ''}
+                             </div>`;
+                });
+                html += '</div>';
+            }
+
+            // Overdue
+            if (data.overdue && data.overdue.length > 0) {
+                html += '<div class="calendar-day">';
+                html += '<div class="day-header" style="color: #9c27b0;">🟣 Overdue</div>';
+                data.overdue.forEach(task => {
+                    html += `<div style="padding: 5px 0; border-left: 3px solid #9c27b0; padding-left: 10px;">
+                                <strong>${task.description}</strong> - Was due: ${task.due_date.slice(0, 10)}
+                             </div>`;
+                });
+                html += '</div>';
+            }
+
+            if (!html) {
+                html = '<div class="loading">No upcoming tasks or reminders</div>';
+            }
+
+            calendarSection.innerHTML = html;
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Auto-refresh calendar every 30 seconds
+        setInterval(refreshCalendar, 30000);
+
+        // Load daily quote
+        async function loadDailyQuote() {
+            try {
+                const response = await fetch('/quote');
+                const result = await response.json();
+
+                if (result.success && result.motivation) {
+                    document.getElementById('dailyQuote').textContent = result.motivation.quote;
+                    document.getElementById('dailyTip').innerHTML = result.motivation.daily_tip;
+                }
+            } catch (error) {
+                document.getElementById('dailyQuote').textContent = "Stay focused on your goals!";
+                document.getElementById('dailyTip').innerHTML = "🎯 Every task completed is a victory";
+            }
+        }
+
+        // Refresh quote
+        async function refreshQuote() {
+            const quoteElement = document.getElementById('dailyQuote');
+            const tipElement = document.getElementById('dailyTip');
+
+            quoteElement.textContent = "Finding inspiration...";
+            tipElement.innerHTML = "Loading tip...";
+
+            try {
+                const response = await fetch('/quote?type=random');
+                const result = await response.json();
+
+                if (result.success && result.quote) {
+                    quoteElement.textContent = result.quote;
+                    // Generate a random tip
+                    const tips = [
+                        "🎯 Start with your most important task first",
+                        "⚡ Break large tasks into smaller steps",
+                        "⏰ Set specific time blocks for focused work",
+                        "✅ Celebrate small wins along the way",
+                        "💪 Remember: progress over perfection"
+                    ];
+                    tipElement.innerHTML = tips[Math.floor(Math.random() * tips.length)];
+                }
+            } catch (error) {
+                quoteElement.textContent = "The expert in anything was once a beginner.";
+                tipElement.innerHTML = "🎯 Every expert was once a beginner";
+            }
+        }
+
+        // Load progress data
+        async function loadProgress() {
+            try {
+                // Load daily progress
+                const progressResponse = await fetch('/progress/daily');
+                const progressResult = await progressResponse.json();
+
+                if (progressResult.success) {
+                    const progress = progressResult.progress;
+                    document.getElementById('completedCount').textContent = progress.completed_tasks;
+                    document.getElementById('completionRate').textContent = progress.completion_rate + '%';
+
+                    // Update progress bar
+                    const progressBar = document.getElementById('progressFill');
+                    progressBar.style.width = progress.completion_rate + '%';
+                }
+
+                // Load badges
+                const badgesResponse = await fetch('/progress/badges');
+                const badgesResult = await badgesResponse.json();
+
+                if (badgesResult.success) {
+                    displayBadges(badgesResult.badges);
+                    document.getElementById('streakInfo').textContent =
+                        '🔥 Current streak: ' + badgesResult.stats.current_streak + ' days';
+                }
+
+            } catch (error) {
+                console.log('Progress loading error:', error);
+            }
+        }
+
+        // Display badges
+        function displayBadges(badges) {
+            const container = document.getElementById('badgesContainer');
+
+            if (badges.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #999;">No badges yet. Complete tasks to earn achievements!</div>';
+                return;
+            }
+
+            let html = '';
+            badges.forEach(badge => {
+                html += `
+                    <div style="text-align: center; padding: 10px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
+                        <div style="font-size: 2rem; margin-bottom: 5px;">${badge.icon}</div>
+                        <div style="font-weight: 600; font-size: 0.9rem;">${badge.name}</div>
+                        <div style="font-size: 0.8rem; color: #666;">${badge.description}</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Show new badges notification
+        function showNewBadges(badges) {
+            if (!badges || badges.length === 0) return;
+
+            const newBadgesDiv = document.getElementById('newBadges');
+            const badgeContainer = document.getElementById('badgeContainer');
+
+            let html = '';
+            badges.forEach(badgeKey => {
+                // This would need badge data - simplified for now
+                html += `
+                    <div style="display: inline-block; margin: 5px; padding: 8px; background: #e8f5e8; border-radius: 8px; border: 1px solid #4CAF50;">
+                        🎉 New Badge Earned!
+                    </div>
+                `;
+            });
+
+            badgeContainer.innerHTML = html;
+            newBadgesDiv.style.display = 'block';
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                newBadgesDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Override completeTask to track progress
+        const originalCompleteTask = completeTask;
+        completeTask = async function(taskId) {
+            const result = await originalCompleteTask(taskId);
+
+            // Reload progress after task completion
+            loadProgress();
+
+            // Check for new badges
+            if (result && result.new_badges) {
+                showNewBadges(result.new_badges);
+            }
+
+            return result;
+        };
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshCalendar();
+            loadDailyQuote();
+            loadProgress();
+        });
+    </script>
+</body>
+
+</html>
