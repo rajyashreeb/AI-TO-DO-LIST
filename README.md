@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # AI-Powered Todo List Application
 
 A smart task management application that uses artificial intelligence to suggest priorities, estimate durations, and optimize scheduling for your daily tasks.
@@ -102,3 +103,7 @@ Feel free to contribute to this project by:
 ## License
 
 This project is open-source and available under the MIT license.
+=======
+# AI-TO-DO-LIST
+An AI-powered to-do list that helps users organize tasks intelligently. It uses artificial intelligence to prioritize, categorize, and suggest tasks, making productivity simpler and smarter.
+ a3461bc7c63a410a1b415dbe00a68c33d26c804a
